@@ -1,0 +1,129 @@
+{
+  "title": "Choose Scanvas's visual world",
+  "question": "This sets the look of the generator home page, the app and the hosted pages. The roll assigned the Mashrabiya Lattice. Keep it, take an alternate, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Mashrabiya Lattice",
+      "kicker": "THE ROLL",
+      "lineage": "Cairene turned-wood mashrabiya screens and the glazed tiles of old Cairo houses",
+      "thesis": "A QR code is a lattice you look through: the square on the counter is the screen, and the page behind it is the room. Scanvas builds both.",
+      "palette": ["#2b1d14", "#c8873a", "#f1e3c6", "#1f4e8c", "#2f8f83"],
+      "materials": ["turned walnut lattice", "honey light through the screen", "cobalt and turquoise glaze as the only colour fields"],
+      "viewport": "The generator is the hero: a big lattice panel on the right whose turned-wood cells resolve, module by module, into the live QR code as you type a link on the left. Light falls through it onto the page as a soft patterned shadow. Headline, one input and 'Download free' sit beside it; the type picker runs under it as a row of tile chips.",
+      "risk": "Can tip into orientalist decoration if the lattice is used as ornament instead of as the working QR grid; it must stay functional and sparse, with plain modern type.",
+      "raised": [
+        { "from": "challenger-drum-machine", "raise": "Empty state as invitation: before anything is typed, the lattice sits unlit and every cell waits; the first keystroke lights it." },
+        { "from": "challenger-weimar-bill", "raise": "Total palette commitment: walnut, honey and bone plus exactly one glaze per surface, no gradients, no grey midtones." },
+        { "from": "challenger-centre-rail", "raise": "Ruling precision: lattice lines, borders and focus marks are drawn at one device pixel; states are marks, not shadows." },
+        { "from": "challenger-brine-calendar", "raise": "Banded labels: every saved code in the dashboard carries a band of type, scans and days live, like a dated jar label." },
+        { "from": "challenger-ink-basin", "raise": "Honest verbs: controls are named for what they do in the shop (Print, Stick, Change link), never abstract jargon." }
+      ]
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Changeable Letter Board",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "the black felt letter boards on café walls, menus and pharmacy counters",
+      "thesis": "Your code is a letter board: print it once, swap the letters forever. The product's 'edit after printing' promise, made physical.",
+      "palette": ["#141414", "#f4f1ea", "#e0b43a", "#d4473a"],
+      "materials": ["ribbed black felt", "white snap-in letters", "one brass frame"],
+      "viewport": "A wall-sized felt board fills the first viewport; the headline is set in snap letters, and the link field below re-sets the board's last line as you type. The QR preview hangs on the board like a pinned card, with Download beside it.",
+      "risk": "The most familiar of my candidates (cafés and brand sites already use letter-board imagery), and snap-letter type can feel novelty if overused beyond headlines."
+    },
+    {
+      "id": "challenger-papercut",
+      "kind": "challenger",
+      "catalogId": "craft-making-lowicz-layered-papercut",
+      "label": "Layered Papercut",
+      "verdict": "competitive",
+      "lineage": "Łowicz folk papercuts built from separately cut colour layers",
+      "thesis": "Design a code the way the papercut is made: pattern, corners, logo and frame are separate layers pasted on top of each other.",
+      "palette": ["#f4efe4", "#d7263d", "#1b998b", "#f4a259", "#2e294e"],
+      "materials": ["glossy flat paper", "cut edges", "depth only by overlap"],
+      "viewport": "The QR code is a roundel of stacked layers; each designer control adds or lifts one layer, and the preview settles each one into place.",
+      "case": "Fuses cleanly on product clarity (the designer really is a stack of layers), but small-business owners in Egypt don't recognise the folk form; loses on audience.",
+      "risk": "Reads as a craft-fair theme if the layers become ornament.",
+      "hero": "https://impeccable.style/worlds/cards/craft-making-lowicz-layered-papercut-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/craft-making-lowicz-layered-papercut.webp"
+    },
+    {
+      "id": "challenger-drum-machine",
+      "kind": "challenger",
+      "catalogId": "signals-instruments-drum-machine-step-row",
+      "label": "Drum Machine Step Row",
+      "verdict": "declined",
+      "lineage": "early-80s rhythm machines",
+      "palette": ["#2a2a2a", "#e4432d", "#f39c12", "#f7e9c8"],
+      "materials": ["panel silkscreen", "lit step keys"],
+      "case": "Fuses poorly: shop owners don't identify with sequencers, and a chase light says nothing about a code that keeps working.",
+      "kept": "Empty state as invitation: the unlit grid waiting for the first input.",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-drum-machine-step-row-hero.webp"
+    },
+    {
+      "id": "challenger-weimar-bill",
+      "kind": "challenger",
+      "catalogId": "posters-covers-sleeves-weimar-cabaret-bill",
+      "label": "Weimar Cabaret Bill",
+      "verdict": "declined",
+      "lineage": "Berlin cabaret posters",
+      "palette": ["#111111", "#e9f01d"],
+      "materials": ["two harsh inks", "cheap stock"],
+      "case": "Fuses poorly: wrong audience and a theatrical mood that fights a calm, trustworthy payment page.",
+      "kept": "Total palette commitment with no midtones.",
+      "hero": "https://impeccable.style/worlds/cards/posters-covers-sleeves-weimar-cabaret-bill-hero.webp"
+    },
+    {
+      "id": "challenger-centre-rail",
+      "kind": "challenger",
+      "catalogId": "rw-centre-rail-reference-setting",
+      "label": "Centre-Rail Reference Setting",
+      "verdict": "declined",
+      "lineage": "wide-margin reference editions",
+      "palette": ["#1a1a1a", "#c0392b", "#efe8da"],
+      "materials": ["ruled hairlines", "small roman type"],
+      "case": "Fuses poorly: a scholarly reading form for a fast, visual making tool.",
+      "kept": "One-device-pixel ruling precision and states as printed marks.",
+      "hero": "https://impeccable.style/worlds/cards/rw-centre-rail-reference-setting-hero.webp"
+    },
+    {
+      "id": "challenger-brine-calendar",
+      "kind": "challenger",
+      "catalogId": "food-fermentation-culinary-theater-pickling-brine-calendar",
+      "label": "Pickling Brine Calendar",
+      "verdict": "declined",
+      "lineage": "seasonal pickle jars",
+      "palette": ["#e8eee4", "#e2725b", "#9b1d3a", "#6b8e23"],
+      "materials": ["jar glass", "kraft labels"],
+      "case": "Fuses poorly: charming, but nothing about jars explains QR codes or hosted pages.",
+      "kept": "Banded, dated labels on every item.",
+      "hero": "https://impeccable.style/worlds/cards/food-fermentation-culinary-theater-pickling-brine-calendar-hero.webp"
+    },
+    {
+      "id": "challenger-ink-basin",
+      "kind": "challenger",
+      "catalogId": "medium-native-fluid-ink-basin",
+      "label": "Fluid Ink Basin",
+      "verdict": "declined",
+      "lineage": "suminagashi marbling",
+      "palette": ["#1b2a49", "#2b2b2b", "#f5f5f0"],
+      "materials": ["marbled ink on water"],
+      "case": "Fuses poorly: a liquid surface blurs the one thing a QR code must be, crisp and scannable.",
+      "kept": "Controls named with honest physical verbs.",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-fluid-ink-basin-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The category standard",
+    "thesis": "A clean QR SaaS: white page, one blue accent, form on the left, live preview on the right, feature cards below. Executed impeccably.",
+    "palette": ["#ffffff", "#111827", "#2563eb"],
+    "materials": ["clean grid", "soft shadows", "product screenshots"],
+    "viewport": "Headline and type tabs over a two-column generator: inputs left, preview and Download right.",
+    "risk": "Looks like every competitor, including the one we're positioning against."
+  }
+}

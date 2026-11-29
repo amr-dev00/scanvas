@@ -1,0 +1,11 @@
+node_modules/
+dist/
+public/
+.env
+*.log
+coverage/
+frontend/node_modules/
+frontend/dist/
+backend/uploads/
+backend/test-uploads/
+.superpowers/

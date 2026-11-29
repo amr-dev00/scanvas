@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-11-29T20:13:30.120Z",
+        "reason": "model decided: Arial is the email-safe fallback in transactional mail templates (src/mail/templates.ts); email clients don't load web fonts"
+      }
+    ]
+  }
+}
