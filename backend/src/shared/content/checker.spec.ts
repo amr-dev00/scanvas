@@ -21,6 +21,9 @@ describe('isSafeUrl', () => {
     'java\nscript:alert(1)',
     'https://user:pass@example.com',
     'https://exa mple.com',
+    // Without the slashes a browser resolves these against our own domain, so the redirect is dead.
+    'https:menu.example.com/a',
+    'http:/menu',
     '',
   ])('rejects %j', (url) => expect(isSafeUrl(url)).toBe(false));
 

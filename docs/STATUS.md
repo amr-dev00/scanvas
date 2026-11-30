@@ -1,6 +1,6 @@
-# Scanvas status (paused 2026-11-29)
+# Scanvas status (updated 2026-11-30)
 
-Scanvas is a public SaaS for QR codes and the pages behind them, competing with qr-code-generator.com. Everything below is in this folder and **nothing is committed yet**.
+Scanvas is a public SaaS for QR codes and the pages behind them, competing with qr-code-generator.com. Plans 1-3 are committed (`69581cf`). The Plan 2 review fixes are **not committed yet**.
 
 ## Documents
 | What | Where |
@@ -16,17 +16,17 @@ Scanvas is a public SaaS for QR codes and the pages behind them, competing with 
 | Plan | State | Tests |
 |---|---|---|
 | 1. Foundation, accounts, Docker/EC2 deploy | Done, independently reviewed, 6 Important findings fixed | part of the backend totals below |
-| 2. QR codes, uploads, saved styles, hosted `/s/:slug` pages, scans, abuse reports | Done, self-reviewed only | backend: 139 unit, 80 integration, all green |
+| 2. QR codes, uploads, saved styles, hosted `/s/:slug` pages, scans, abuse reports | Done, independently reviewed, 4 Important findings and 1 Minor (scheme-only URLs) fixed | backend: 141 unit, 87 integration, all green |
 | 3. Home generator + designer, PNG/SVG/PDF downloads, sign-in screens, English/Arabic + RTL | Done | frontend: 69 Vitest, build clean |
 | 4. Dashboard (`/app`), page builders with live phone preview, stats, settings | **Not started** | n/a |
 | 5. Admin UI, Google sign-in, Playwright end-to-end test | **Not started** | n/a |
 
 ## Next steps, in order
-1. Commit the work so far (from `scanvas/`): `git add -A && git commit -m "feat: Scanvas phase 1 plans 1-3"`
-2. Run an independent review of Plan 2 (security of hosted pages and uploads, ownership, scan flow) and fix Important findings with tests that fail first.
-3. Plan 4. Also fix: on mobile in Arabic, the header's "تسجيل الدخول" (Sign in) wraps onto two lines.
-4. Plan 5.
-5. Design finish review against the direction contract, then write `DESIGN.md`.
+1. Commit the Plan 2 review fixes.
+2. Write and build Plan 4. Also fix: on mobile in Arabic, the header's "تسجيل الدخول" (Sign in) wraps onto two lines.
+   - Uploads now return `409 UPLOAD_IN_USE`, `403 EMAIL_NOT_VERIFIED` and `403 PLAN_LOCKED`; the page builders need messages for them.
+3. Plan 5.
+4. Design finish review against the direction contract, then write `DESIGN.md`.
 
 ## Open decisions for the owner
 - Use the real Taweena payment page as the home-page example? It needs the owner's agreement; a placeholder shop is shown until then.
@@ -46,6 +46,20 @@ Scanvas is a public SaaS for QR codes and the pages behind them, competing with 
 - The `.vcf` file has no photo.
 - Files of disabled accounts are still served.
 - PDF downloads draw the frame label as an image, because jsPDF can't shape Arabic.
+
+- From the Plan 2 review:
+  - `PATCH /api/codes/:id` returns 500 for `{"name":null}`, `{"hideFooter":null}`, or a style containing `\u0000` or a lone surrogate.
+  - `{"active":"false"}` switches a code on (implicit type conversion); `hideFooter` is likely affected too.
+  - `/s/%`, `/s/` and `/s/<slug>/extra` return JSON errors instead of the HTML 404 page.
+  - A dynamic code can point at its own short link and loop.
+  - Link-preview bots (e.g. WhatsApp) count as scans.
+  - A theme update with omitted fields resets them to the defaults.
+  - The upload list stops at 200 files.
+  - Photo EXIF data, including GPS, is published unchanged.
+  - `PUBLIC_BASE_URL` is not validated at startup; a wrong value gets printed into QR codes.
+  - Uploads are cached `immutable` for a year, so a cached copy can outlive a takedown or deletion (Plan 5).
+  - Deleting a file while saving a page that uses it, at the same moment, can still leave the page without the file.
+- Before calling Plan 5's abuse takedown done, fix the two items above about disabled accounts' files and admin-disabled codes.
 
 ## How to run
 ```bash

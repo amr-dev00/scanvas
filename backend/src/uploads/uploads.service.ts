@@ -4,8 +4,11 @@ import { InjectModel } from '@nestjs/sequelize';
 import { randomUUID } from 'crypto';
 import { mkdir, unlink, writeFile } from 'fs/promises';
 import { dirname, resolve, sep } from 'path';
+import { Sequelize } from 'sequelize-typescript';
 import { ActivityService } from '../activity/activity.service';
+import { PlansService } from '../plans/plans.service';
 import { FieldErrors, isUuid, UploadRef } from '../shared/content/checker';
+import { withUserLock } from '../shared/database/user-lock';
 import { AppError } from '../shared/errors/app-error';
 import { User } from '../users/user.entity';
 import { detectFileType, kindAccepts, MAX_UPLOAD_BYTES } from './file-type';
@@ -26,12 +29,15 @@ export class UploadsService {
   constructor(
     @InjectModel(Upload) private readonly uploads: typeof Upload,
     private readonly activity: ActivityService,
+    private readonly sequelize: Sequelize,
+    private readonly plans: PlansService,
     config: ConfigService,
   ) {
     this.root = resolve(config.get<string>('UPLOADS_DIR') || './uploads');
   }
 
   async store(user: User, kind: UploadKind, file: IncomingFile | undefined): Promise<Upload> {
+    this.plans.assertCanUpload(user, kind);
     if (!file?.buffer?.length) throw new AppError('VALIDATION_FAILED', 400, 'Choose a file to upload', { file: 'required' });
     const type = detectFileType(file.buffer);
     if (!type || !kindAccepts(kind, type)) {
@@ -39,35 +45,51 @@ export class UploadsService {
     }
     const size = file.buffer.length;
     if (size > MAX_UPLOAD_BYTES[kind]) throw new AppError('PAYLOAD_TOO_LARGE', 413, 'This file is too large', { file: 'too_large' });
-    const used = Number(await this.uploads.sum('sizeBytes', { where: { userId: user.id } })) || 0;
-    if (used + size > MAX_USER_STORAGE_BYTES) {
-      throw new AppError('STORAGE_FULL', 403, 'Your uploads are full. Delete some files first', { file: 'storage_full' });
-    }
 
     const id = randomUUID();
     const path = `${user.id}/${id}.${type.ext}`;
     const absolute = resolve(this.root, path);
-    await mkdir(dirname(absolute), { recursive: true });
-    await writeFile(absolute, file.buffer, { flag: 'wx' });
-
+    let written = false;
     let upload: Upload;
     try {
-      upload = await this.uploads.create({ id, userId: user.id, kind, path, mime: type.mime, sizeBytes: size } as any);
+      upload = await withUserLock(this.sequelize, user.id, async (transaction) => {
+        const used = Number(await this.uploads.sum('sizeBytes', { where: { userId: user.id }, transaction })) || 0;
+        if (used + size > MAX_USER_STORAGE_BYTES) {
+          throw new AppError('STORAGE_FULL', 403, 'Your uploads are full. Delete some files first', { file: 'storage_full' });
+        }
+        await mkdir(dirname(absolute), { recursive: true });
+        await writeFile(absolute, file.buffer, { flag: 'wx' });
+        written = true;
+        return this.uploads.create({ id, userId: user.id, kind, path, mime: type.mime, sizeBytes: size } as any, { transaction });
+      });
     } catch (err) {
-      await unlink(absolute).catch(() => undefined);
+      if (written) await unlink(absolute).catch(() => undefined);
       throw err;
     }
     await this.activity.record({ userId: user.id, action: 'upload.create', targetType: 'upload', targetId: id, meta: { kind, mime: type.mime, size } });
     return upload;
   }
 
-  /** Deletes the row and the file. Pages still pointing at it simply stop showing it. */
+  /** Deletes the row and the file, unless a page still shows it: a printed code must not lead to a missing file. */
   async remove(user: User, id: string): Promise<void> {
     const upload = isUuid(id) ? await this.uploads.findOne({ where: { id: id.toLowerCase(), userId: user.id } }) : null;
     if (!upload) throw new AppError('NOT_FOUND', 404, 'File not found');
+    if (await this.usedByPage(user.id, upload.id)) {
+      throw new AppError('UPLOAD_IN_USE', 409, 'A page still uses this file. Remove it from the page first', { file: 'in_use' });
+    }
     const absolute = this.absolutePath(upload);
     await upload.destroy();
     await unlink(absolute).catch(() => undefined);
+  }
+
+  /** Pages store upload ids as whole JSON strings, so the quoted id finds them in any field. */
+  private async usedByPage(userId: string, uploadId: string): Promise<boolean> {
+    const [rows] = await this.sequelize.query(
+      `SELECT 1 FROM pages p JOIN qr_codes c ON c.id = p.qr_code_id
+       WHERE c.user_id = :userId AND p.data::text LIKE :reference LIMIT 1`,
+      { replacements: { userId, reference: `%"${uploadId}"%` } },
+    );
+    return rows.length > 0;
   }
 
   list(userId: string, kind?: UploadKind): Promise<Upload[]> {

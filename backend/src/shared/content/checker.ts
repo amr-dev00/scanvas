@@ -29,6 +29,8 @@ export function isSafeUrl(value: unknown, schemes: readonly UrlScheme[] = ALL_SC
   }
   if (!schemes.includes(url.protocol as UrlScheme)) return false;
   if (url.protocol === 'http:' || url.protocol === 'https:') {
+    // The value is stored as typed, and a browser resolves "https:menu.example.com" against our own domain.
+    if (!/^https?:\/\//i.test(value)) return false;
     if (!url.hostname || url.username || url.password) return false;
   }
   return true;

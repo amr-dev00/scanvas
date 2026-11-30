@@ -230,4 +230,13 @@ describe('codes API', () => {
     const deleted = await ActivityEvent.findOne({ where: { userId: user.id, action: 'qr.delete' } });
     expect(deleted!.meta).toEqual({ type: 'website_dynamic' });
   });
+
+  // Independent review: parallel creates all counted before any of them inserted
+  it('holds the trial quota when creates arrive at the same time', async () => {
+    const { agent, user } = await account(ctx);
+    const results = await Promise.all(Array.from({ length: 25 }, () => agent.post('/api/codes').send(dynamic)));
+    expect(results.filter((r) => r.status === 201)).toHaveLength(10);
+    expect(results.filter((r) => r.body.error?.code === 'QUOTA_REACHED')).toHaveLength(15);
+    expect(await QrCode.count({ where: { userId: user.id, kind: 'hosted' } })).toBe(10);
+  });
 });

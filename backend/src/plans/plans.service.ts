@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AppError } from '../shared/errors/app-error';
-import { canCreateHosted, canEdit, canHideFooter, Decision, DenyCode, PlanSubject } from './plan-rules';
+import type { UploadKind } from '../uploads/upload.types';
+import { canCreateHosted, canEdit, canHideFooter, canUpload, Decision, DenyCode, PlanSubject } from './plan-rules';
 
 const MESSAGES: Record<DenyCode, string> = {
   EMAIL_NOT_VERIFIED: 'Please verify your email first',
@@ -32,6 +33,10 @@ export class PlansService {
 
   assertCanEdit(user: PlanSubject): void {
     this.assert(canEdit(user));
+  }
+
+  assertCanUpload(user: PlanSubject, kind: UploadKind): void {
+    this.assert(canUpload(user, kind === 'logo'));
   }
 
   canHideFooter(user: PlanSubject): boolean {

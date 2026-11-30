@@ -33,6 +33,16 @@ export function canCreateHosted(subject: PlanSubject, hostedCount: number, trial
   return OK;
 }
 
+/**
+ * Uploads are public files on our domain, so the address must be verified first.
+ * Design assets (logos) stay available on every plan; page files only matter to someone who can edit pages.
+ */
+export function canUpload(subject: PlanSubject, designAsset: boolean): Decision {
+  if (subject.disabledAt) return deny('ACCOUNT_DISABLED');
+  if (!subject.emailVerifiedAt) return deny('EMAIL_NOT_VERIFIED');
+  return designAsset ? OK : canEdit(subject);
+}
+
 export function canHideFooter(subject: PlanSubject): boolean {
   return subject.plan === 'paid' && !subject.disabledAt;
 }

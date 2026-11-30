@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/sequelize';
+import type { Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { ActivityService } from '../activity/activity.service';
 import { Page } from '../pages/page.entity';
@@ -10,6 +11,7 @@ import { PlansService } from '../plans/plans.service';
 import { ScanStats, ScansService } from '../scans/scans.service';
 import { FieldErrors, isPlainObject, isUuid, Validated } from '../shared/content/checker';
 import { validateStyle } from '../shared/content/style';
+import { withUserLock } from '../shared/database/user-lock';
 import { AppError } from '../shared/errors/app-error';
 import { UploadsService } from '../uploads/uploads.service';
 import { User } from '../users/user.entity';
@@ -86,7 +88,9 @@ export class QrCodesService {
 
     // Each attempt is its own transaction: a slug collision aborts it, and the retry starts clean.
     const insert = (slug: string | null) =>
-      this.sequelize.transaction(async (transaction) => {
+      withUserLock(this.sequelize, user.id, async (transaction) => {
+        // The check above fails fast; this one holds the limit when creates arrive together.
+        if (kind === 'hosted') this.plans.assertCanCreateHosted(user, await this.hostedCount(user.id, transaction));
         const code = await this.codes.create(
           {
             userId: user.id, kind, type: input.type, name: input.name, slug,
@@ -177,8 +181,8 @@ export class QrCodesService {
     return code;
   }
 
-  private hostedCount(userId: string): Promise<number> {
-    return this.codes.count({ where: { userId, kind: 'hosted' } });
+  private hostedCount(userId: string, transaction?: Transaction): Promise<number> {
+    return this.codes.count({ where: { userId, kind: 'hosted' }, transaction });
   }
 
   private async view(code: QrCode): Promise<CodeView> {

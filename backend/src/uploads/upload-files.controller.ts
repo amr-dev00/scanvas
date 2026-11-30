@@ -2,6 +2,7 @@ import { Controller, Get, Param, Res } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { createReadStream } from 'fs';
+import { pipeline } from 'stream';
 import { Public } from '../auth/decorators/public.decorator';
 import { UploadsService } from './uploads.service';
 
@@ -26,7 +27,8 @@ export class UploadFilesController {
         'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'public, max-age=31536000, immutable',
       });
-      stream.pipe(res);
+      // pipeline, not pipe: it also closes the file when the visitor drops the download.
+      pipeline(stream, res, () => undefined);
     });
   }
 

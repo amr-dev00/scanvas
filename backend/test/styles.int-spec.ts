@@ -63,4 +63,14 @@ describe('saved styles', () => {
   it('needs a session', async () => {
     expect((await ctx.http().get('/api/styles')).status).toBe(401);
   });
+
+  // Independent review: parallel saves went past the limit
+  it('holds the saved style limit when saves arrive at the same time', async () => {
+    const { agent, user } = await account(ctx);
+    await SavedStyle.bulkCreate(Array.from({ length: 48 }, (_, i) => ({ userId: user.id, name: `s${i}`, style: {} })) as any);
+    const results = await Promise.all(Array.from({ length: 10 }, () => agent.post('/api/styles').send({ name: 'x', style: {} })));
+    expect(results.filter((r) => r.status === 201)).toHaveLength(2);
+    expect(results.filter((r) => r.body.error?.code === 'LIMIT_REACHED')).toHaveLength(8);
+    expect(await SavedStyle.count({ where: { userId: user.id } })).toBe(50);
+  });
 });

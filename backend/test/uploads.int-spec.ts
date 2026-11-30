@@ -1,5 +1,7 @@
 import { randomUUID } from 'crypto';
-import { existsSync } from 'fs';
+import fs, { existsSync, ReadStream } from 'fs';
+import { get } from 'http';
+import type { AddressInfo } from 'net';
 import { resolve } from 'path';
 import { ActivityEvent } from '../src/activity/activity-event.entity';
 import { Upload } from '../src/uploads/upload.entity';
@@ -119,5 +121,93 @@ describe('uploads', () => {
       expect(res.body.error.code).toBe('NOT_FOUND');
     }
     expect((await ctx.http().get(mine.url)).status).toBe(200);
+  });
+
+  // Independent review: `stream.pipe(res)` left the file open when a visitor cancelled a download
+  it('closes the file when the visitor aborts a download', async () => {
+    const { agent } = await account(ctx);
+    const pdf = (await uploadFile(agent, 'pdf', pdfBytes(9 * MB), 'a.pdf')).body.upload;
+    const server = ctx.app.getHttpServer();
+    await new Promise<void>((done) => server.listen(0, done));
+    const port = (server.address() as AddressInfo).port;
+    const streams: ReadStream[] = [];
+    const original = fs.createReadStream;
+    const spy = jest.spyOn(fs, 'createReadStream').mockImplementation((...args: Parameters<typeof original>) => {
+      const stream = original(...args);
+      streams.push(stream);
+      return stream;
+    });
+    try {
+      await new Promise<void>((done, fail) => {
+        const req = get({ port, path: pdf.url, agent: false }, (res) => {
+          res.once('data', () => {
+            req.destroy();
+            done();
+          });
+        });
+        req.once('error', fail);
+      });
+      const deadline = Date.now() + 3000;
+      while (!streams.every((s) => s.closed) && Date.now() < deadline) await new Promise((r) => setTimeout(r, 25));
+      expect(streams).toHaveLength(1);
+      expect(streams[0].closed).toBe(true);
+    } finally {
+      spy.mockRestore();
+      streams.forEach((s) => s.destroy());
+      server.closeAllConnections();
+    }
+  });
+
+  // Independent review: deleting a file that a live page shows left the printed code at a dead end
+  it('refuses to delete a file that a page still uses', async () => {
+    const { agent, user } = await account(ctx);
+    const pdf = (await uploadFile(agent, 'pdf', pdfBytes(), 'a.pdf')).body.upload;
+    const photo = (await uploadFile(agent, 'image', pngBytes(), 'p.png')).body.upload;
+    const menu = await agent.post('/api/codes').send({ type: 'pdf', name: 'Menu', page: { data: { fileId: pdf.id, title: 'Menu' } } });
+    expect(menu.status).toBe(201);
+    const work = await agent.post('/api/codes').send({ type: 'portfolio', name: 'Work', page: { data: { name: 'Mona', gallery: [photo.id] } } });
+    expect(work.status).toBe(201);
+    await user.update({ plan: 'expired' });
+
+    for (const file of [pdf, photo]) {
+      const res = await agent.delete(`/api/uploads/${file.id}`);
+      expect(res.status).toBe(409);
+      expect(res.body.error).toMatchObject({ code: 'UPLOAD_IN_USE', fields: { file: 'in_use' } });
+      expect((await ctx.http().get(file.url)).status).toBe(200);
+    }
+
+    expect((await agent.delete(`/api/codes/${menu.body.code.id}`)).status).toBe(204);
+    expect((await agent.delete(`/api/uploads/${pdf.id}`)).status).toBe(204);
+  });
+
+  // Independent review: parallel uploads all read the same total and went past the cap
+  it('holds the storage cap when uploads arrive at the same time', async () => {
+    const { agent, user } = await account(ctx);
+    await Upload.create({ userId: user.id, kind: 'pdf', path: `${user.id}/filler.pdf`, mime: 'application/pdf', sizeBytes: 200 * MB - 300 } as any);
+    const results = await Promise.all(Array.from({ length: 8 }, () => uploadFile(agent, 'logo', pngBytes(), 'a.png')));
+    expect(results.map((r) => r.status).sort()).toEqual([201, 201, 403, 403, 403, 403, 403, 403]);
+    expect(await Upload.count({ where: { userId: user.id } })).toBe(3);
+  });
+
+  // Independent review: an unverified sign-up could publish public files on our domain
+  it('needs a verified email to upload anything', async () => {
+    const { agent } = await account(ctx, { verified: false });
+    for (const [kind, bytes, name] of [['pdf', pdfBytes(), 'a.pdf'], ['image', pngBytes(), 'a.png'], ['logo', pngBytes(), 'l.png']] as const) {
+      const res = await uploadFile(agent, kind, bytes, name);
+      expect(res.status).toBe(403);
+      expect(res.body.error.code).toBe('EMAIL_NOT_VERIFIED');
+    }
+    expect(await Upload.count()).toBe(0);
+  });
+
+  it('lets an expired plan upload logos, because design is free, but not page files', async () => {
+    const { agent } = await account(ctx, { plan: 'expired' });
+    expect((await uploadFile(agent, 'logo', pngBytes(), 'l.png')).status).toBe(201);
+    for (const [kind, bytes, name] of [['pdf', pdfBytes(), 'a.pdf'], ['image', pngBytes(), 'a.png']] as const) {
+      const res = await uploadFile(agent, kind, bytes, name);
+      expect(res.status).toBe(403);
+      expect(res.body.error.code).toBe('PLAN_LOCKED');
+    }
+    expect(await Upload.count()).toBe(1);
   });
 });
