@@ -1,0 +1,511 @@
+/* Signed-in screens. Tokens and controls live in index.css. */
+
+.app-page {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.app-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.app-empty {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding-block: 28px;
+  border-block: var(--rule-soft);
+}
+
+.back-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+}
+
+.btn-sm {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.9375rem;
+}
+
+.filter-field {
+  max-width: 320px;
+}
+
+.handoff-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--bone-2);
+  border: var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.save-code {
+  width: 100%;
+  margin-block-start: 8px;
+}
+
+/* ---------- code list ---------- */
+
+.code-list,
+.new-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.code-list {
+  border-block-start: var(--rule);
+}
+
+.code-row {
+  display: grid;
+  gap: 10px 24px;
+  padding-block: 18px;
+  border-block-end: var(--rule-soft);
+}
+
+.code-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.code-main h2 {
+  overflow-wrap: anywhere;
+}
+
+.code-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 0.9375rem;
+}
+
+.code-switch {
+  min-height: 44px;
+  justify-self: start;
+}
+
+.code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (min-width: 860px) {
+  .code-row {
+    grid-template-columns: minmax(0, 1fr) 90px auto;
+    align-items: center;
+  }
+
+  .code-actions {
+    grid-column: 3;
+  }
+}
+
+/* ---------- settings ---------- */
+
+.narrow-page {
+  max-width: 760px;
+}
+
+.start {
+  justify-self: start;
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.plain-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 56px;
+  padding-block: 8px;
+  border-block-end: var(--rule-soft);
+}
+
+.plain-name {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.row-problem {
+  flex-basis: 100%;
+}
+
+.style-dot {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 6px solid;
+  outline: var(--rule);
+}
+
+.file-kind {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: var(--rule);
+}
+
+/* ---------- editor ---------- */
+
+.editor {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "form"
+    "side"
+    "qr";
+}
+
+.editor-head {
+  grid-area: head;
+  display: grid;
+  gap: 4px;
+}
+
+.editor-head h1 {
+  overflow-wrap: anywhere;
+}
+
+.editor-main {
+  grid-area: form;
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+
+.editor-form {
+  align-content: start;
+}
+
+.editor-qr {
+  grid-area: qr;
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 420px;
+  padding-block-start: 20px;
+  border-block-start: var(--rule);
+}
+
+/* The narrow code column gives the format and the button a line each. */
+.editor .downloads-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.editor-side {
+  grid-area: side;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+
+.editor-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding-block-start: 18px;
+  border-block-start: var(--rule);
+}
+
+.style-save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+
+.style-save .field {
+  flex: 1 1 200px;
+}
+
+@media (min-width: 960px) {
+  .editor {
+    column-gap: clamp(40px, 5vw, 80px);
+    grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "head head"
+      "form side"
+      "qr side";
+  }
+}
+
+/* The side column follows the form, but only when it fits: it never gets a scrollbar of its own. */
+@media (min-width: 960px) and (min-height: 720px) {
+  .editor-side {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+}
+
+/* ---------- address, switch and scans ---------- */
+
+.live-panel {
+  display: grid;
+  gap: 14px;
+  padding-block: 16px;
+  border-block: var(--rule);
+}
+
+.live-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.live-link bdi {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stats {
+  display: grid;
+  gap: 8px;
+}
+
+.stats-figure {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.stat-bars {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  height: 72px;
+  border-block-end: var(--rule);
+}
+
+.stat-bar {
+  background: var(--cobalt);
+}
+
+/* ---------- page builder ---------- */
+
+.pb-list {
+  display: grid;
+  gap: 12px;
+  padding-block-start: 14px;
+  border-block-start: var(--rule-soft);
+}
+
+.pb-list > legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.pb-row {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: var(--rule-soft);
+}
+
+.pb-inline-row {
+  display: grid;
+  gap: 6px;
+}
+
+.row-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.add-row {
+  justify-self: start;
+}
+
+.pb-gallery {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pb-gallery li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.gallery-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: var(--rule);
+  background: #fff;
+}
+
+.upload-field .btn {
+  cursor: pointer;
+}
+
+/* The file input is hidden visually; its label button shows the focus mark. */
+.file-input:focus-visible + label {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+}
+
+.file-input[aria-invalid='true'] + label {
+  border-color: var(--color-alarm);
+}
+
+fieldset:disabled .upload-field .btn {
+  pointer-events: none;
+  border-style: dashed;
+  color: var(--ink-2);
+}
+
+.theme-mode {
+  min-height: 44px;
+}
+
+/* ---------- page preview ---------- */
+
+.preview,
+.preview-body {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.preview > .btn {
+  justify-self: stretch;
+}
+
+.preview-redirect {
+  overflow-wrap: anywhere;
+}
+
+.preview-phone {
+  width: min(100%, 360px);
+  height: 680px;
+  max-height: 80dvh;
+  display: grid;
+}
+
+.preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.preview-phone[data-focused] {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+}
+
+.preview-wait {
+  place-self: center;
+  padding: 16px;
+}
+
+/* ---------- new code ---------- */
+
+.new-group {
+  display: grid;
+  gap: 10px;
+  padding-block-start: 22px;
+  border-block-start: var(--rule);
+}
+
+.new-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
+.new-grid-small {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+}
+
+.new-tile {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  color: var(--walnut);
+  background: var(--bone-2);
+  border: var(--rule);
+}
+
+a.new-tile:hover {
+  background: #fbf5e9;
+}
+
+button.new-tile:disabled {
+  background: transparent;
+  border-style: dashed;
+  color: var(--ink-2);
+  cursor: not-allowed;
+}
+
+.new-name {
+  font-weight: 600;
+}
+
+.new-body {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.trial-line {
+  padding-block: 10px;
+  border-block-end: var(--rule-soft);
+  font-size: 0.9375rem;
+}

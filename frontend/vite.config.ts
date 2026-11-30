@@ -10,6 +10,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: 'http://localhost:3000', changeOrigin: true },
       '^/s/': { target: 'http://localhost:3000', changeOrigin: true },
+      '^/s-assets/': { target: 'http://localhost:3000', changeOrigin: true },
     },
   },
 })

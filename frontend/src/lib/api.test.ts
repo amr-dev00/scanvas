@@ -124,4 +124,20 @@ describe('api', () => {
     expect(err.code).toBe('INVALID_CREDENTIALS')
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
+
+  it('sends FormData as it is, letting the browser set the multipart boundary', async () => {
+    fetchMock.mockResolvedValueOnce(json(200, {}))
+    const form = new FormData()
+    await api('/uploads', { method: 'POST', body: form })
+    expect(fetchMock.mock.calls[0][1].body).toBe(form)
+    expect(fetchMock.mock.calls[0][1].headers['Content-Type']).toBeUndefined()
+  })
+
+  it.each([429, 502])('a refresh answering %i is not a lost session', async (status) => {
+    const lost = vi.fn()
+    setOnSessionLost(lost)
+    fetchMock.mockImplementation(async (url: string) => (url === '/api/auth/refresh' ? json(status, {}) : unauth()))
+    expect((await fail(api('/codes'))).status).toBe(status)
+    expect(lost).not.toHaveBeenCalled()
+  })
 })

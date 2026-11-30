@@ -64,12 +64,17 @@ export function normalisePhone(raw: string): string {
   return digits.startsWith('00') ? digits.slice(2) : digits
 }
 
-export function encodeSms(c: SmsContent): string {
-  const s = westernDigits(c.phone.trim())
-  const digits = normalisePhone(c.phone)
+/** The SMS number as dialled: western digits, keeping a leading + for international numbers. */
+export function smsPhone(raw: string): string {
+  const s = westernDigits(raw.trim())
+  const digits = normalisePhone(raw)
   if (!digits) return ''
-  const plus = s.startsWith('+') || s.replace(/\D/g, '').startsWith('00') ? '+' : ''
-  return `SMSTO:${plus}${digits}:${c.message}`
+  return `${s.startsWith('+') || s.replace(/\D/g, '').startsWith('00') ? '+' : ''}${digits}`
+}
+
+export function encodeSms(c: SmsContent): string {
+  const phone = smsPhone(c.phone)
+  return phone ? `SMSTO:${phone}:${c.message}` : ''
 }
 
 export function encodeWhatsapp(c: WhatsappContent): string {

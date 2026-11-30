@@ -59,6 +59,8 @@ export interface StrOptions {
   required?: boolean;
   max: number;
   pattern?: RegExp;
+  /** false keeps surrounding spaces, for values a device compares exactly. */
+  trim?: boolean;
 }
 
 export interface UrlOptions {
@@ -102,7 +104,7 @@ export class Checker {
   string(path: string, raw: unknown, opts: StrOptions): string | undefined {
     if (isBlank(raw)) return this.missing(path, opts.required);
     if (typeof raw !== 'string') return this.invalid(path);
-    const value = raw.trim();
+    const value = opts.trim === false ? raw : raw.trim();
     if (value.length > opts.max) return this.invalid(path, 'too_long');
     if (opts.pattern && !opts.pattern.test(value)) return this.invalid(path);
     return value;

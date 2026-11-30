@@ -70,24 +70,27 @@ export class UploadsService {
     return upload;
   }
 
-  /** Deletes the row and the file, unless a page still shows it: a printed code must not lead to a missing file. */
+  /** Deletes the row and the file, unless a page, code or saved style still uses it: a printed code must not lead to a missing file. */
   async remove(user: User, id: string): Promise<void> {
     const upload = isUuid(id) ? await this.uploads.findOne({ where: { id: id.toLowerCase(), userId: user.id } }) : null;
     if (!upload) throw new AppError('NOT_FOUND', 404, 'File not found');
-    if (await this.usedByPage(user.id, upload.id)) {
-      throw new AppError('UPLOAD_IN_USE', 409, 'A page still uses this file. Remove it from the page first', { file: 'in_use' });
+    if (await this.isInUse(user.id, upload.id)) {
+      throw new AppError('UPLOAD_IN_USE', 409, 'A page, code or saved style still uses this file. Remove it there first', { file: 'in_use' });
     }
     const absolute = this.absolutePath(upload);
     await upload.destroy();
     await unlink(absolute).catch(() => undefined);
   }
 
-  /** Pages store upload ids as whole JSON strings, so the quoted id finds them in any field. */
-  private async usedByPage(userId: string, uploadId: string): Promise<boolean> {
+  /** Pages hold upload ids as whole JSON strings; styles hold the logo as its public URL. */
+  private async isInUse(userId: string, uploadId: string): Promise<boolean> {
     const [rows] = await this.sequelize.query(
       `SELECT 1 FROM pages p JOIN qr_codes c ON c.id = p.qr_code_id
-       WHERE c.user_id = :userId AND p.data::text LIKE :reference LIMIT 1`,
-      { replacements: { userId, reference: `%"${uploadId}"%` } },
+        WHERE c.user_id = :userId AND p.data::text LIKE :pageRef
+       UNION ALL SELECT 1 FROM qr_codes WHERE user_id = :userId AND style::text LIKE :styleRef
+       UNION ALL SELECT 1 FROM saved_styles WHERE user_id = :userId AND style::text LIKE :styleRef
+       LIMIT 1`,
+      { replacements: { userId, pageRef: `%"${uploadId}"%`, styleRef: `%/s-assets/u/${uploadId}"%` } },
     );
     return rows.length > 0;
   }

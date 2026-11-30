@@ -88,6 +88,6 @@ describe('Signup', () => {
     expect(await screen.findByText('DASHBOARD')).toBeInTheDocument()
     const call = fetchMock.mock.calls.find(([u]) => u === '/api/auth/signup') as unknown as [string, RequestInit]
     expect(JSON.parse(String(call[1].body))).toEqual({ name: 'Ana', email: 'ana@x', password: 'short', locale: 'en' })
-    expect(sessionStorage.getItem('sv.handoff')).not.toBeNull()
+    expect(localStorage.getItem('sv.handoff')).not.toBeNull()
   })
 })

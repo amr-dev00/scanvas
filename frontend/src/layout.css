@@ -73,6 +73,11 @@
   gap: 10px;
 }
 
+.nav-link,
+.nav-signup {
+  white-space: nowrap;
+}
+
 .nav-link {
   font-size: 0.9375rem;
   font-weight: 520;
@@ -274,7 +279,7 @@
 
 @media (max-width: 559px) {
   .type-chips .tile {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 11px;
     font-size: 0.875rem;
     gap: 7px;
@@ -549,5 +554,66 @@
 @media (max-width: 520px) {
   .nav-signup {
     display: none;
+  }
+}
+
+/* Phones: targets are at least 44px tall. */
+@media (max-width: 559px) {
+  .brand,
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .lang-switch button {
+    min-height: 44px;
+  }
+
+  .check-row,
+  .switch-row > label {
+    min-height: 44px;
+  }
+
+  .switch-row > label {
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* Narrow phones: keep every header link on one line by giving up the wordmark (the link keeps its name). */
+@media (max-width: 419px) {
+  /* When the links still do not fit (signed in, Arabic), they move to a second row together. */
+  .site-header-row {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    padding-block: 8px;
+  }
+
+  .nav-link {
+    padding-inline: 2px;
+  }
+
+  .lang-switch button {
+    padding-inline: 8px;
+  }
+
+  .site-nav {
+    gap: 4px;
+    margin-inline-start: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 }

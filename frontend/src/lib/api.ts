@@ -44,8 +44,10 @@ export function __resetApiForTests(): void {
 
 async function send(path: string, init: ApiInit): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  let body: string | undefined
-  if (init.body !== undefined) {
+  let body: BodyInit | undefined
+  if (init.body instanceof FormData) {
+    body = init.body
+  } else if (init.body !== undefined) {
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(init.body)
   }
@@ -81,7 +83,8 @@ function refreshOnce(): Promise<void> {
       const res = await send('/auth/refresh', { method: 'POST' })
       if (!res.ok) {
         const err = await toError(res)
-        onSessionLost?.()
+        // A server error or a rate limit says nothing about the session: signing out would throw away open work.
+        if (res.status === 401 || res.status === 403) onSessionLost?.()
         throw err
       }
     })().finally(() => {

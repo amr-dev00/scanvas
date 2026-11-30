@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { useI18n } from '../i18n/i18n'
+import { useAuth } from '../lib/auth'
 import { emptyContent, encode } from '../qr/encode'
-import { scannability } from '../qr/contrast'
 import { defaultDesign } from '../qr/design'
 import type { DesignState } from '../qr/design'
 import { QR_TYPES } from '../qr/types'
@@ -12,12 +12,15 @@ import { ContentForm } from './ContentForm'
 import { LatticePanel } from './LatticePanel'
 import { DesignPanel } from './DesignPanel'
 import { Downloads } from './Downloads'
+import { ScanStatus } from './ScanStatus'
 import { EditableSwitch } from './EditableSwitch'
+import { SaveCode } from './SaveCode'
 
 const allEmpty = () => Object.fromEntries(QR_TYPES.map((t) => [t, emptyContent(t)])) as unknown as ContentByType
 
 export function Generator() {
   const { t } = useI18n()
+  const { user } = useAuth()
   const [type, setType] = useState<QrType>('website')
   const [contents, setContents] = useState<ContentByType>(allEmpty)
   const [design, setDesign] = useState<DesignState>(defaultDesign)
@@ -25,15 +28,6 @@ export function Generator() {
   const designId = useId()
 
   const data = useMemo(() => encode(type, contents[type]), [type, contents])
-  const scan = useMemo(() => scannability(design), [design])
-
-  const statusText = !data
-    ? t('panel.empty')
-    : !scan.ok
-      ? scan.reasons.includes('inverted')
-        ? t('scan.inverted')
-        : t('scan.lowContrast', { ratio: scan.ratio })
-      : t('scan.ok', { ratio: scan.ratio })
 
   return (
     <section className="generator wrap" aria-labelledby="gen-title">
@@ -51,6 +45,7 @@ export function Generator() {
 
       <div className="gen-download">
         <Downloads data={data} design={design} name={`scanvas-${type}`} />
+        {user ? <SaveCode type={type} content={contents[type]} design={design} ready={Boolean(data)} /> : null}
       </div>
 
       {type === 'website' ? (
@@ -61,9 +56,7 @@ export function Generator() {
 
       <div className="gen-panel">
         <LatticePanel data={data} design={design} />
-        <p className="status gen-status" data-tone={!data ? undefined : scan.ok ? 'ok' : 'warn'} aria-live="polite">
-          <span>{statusText}</span>
-        </p>
+        <ScanStatus data={data} design={design} />
         <div className="gen-design">
         <button
           type="button"

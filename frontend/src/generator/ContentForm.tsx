@@ -3,16 +3,39 @@ import { TextAreaField, TextField } from '../components/Field'
 import { useI18n } from '../i18n/i18n'
 import { locationProblem } from '../qr/encode'
 import { TEXT_MAX } from '../qr/types'
-import type { ContentByType, QrType, WifiSecurity } from '../qr/types'
+import type { AnyContent, ContentByType, QrType, WifiSecurity } from '../qr/types'
 
 interface Props<T extends QrType> {
   type: T
   value: ContentByType[T]
   onChange: (value: ContentByType[T]) => void
+  /** Messages from the server, keyed by the API's field names. */
+  errors?: Record<string, string>
+}
+
+/** The API field names this form can put a message next to, for the fields currently on screen. */
+export function shownContentErrors(type: QrType, value: AnyContent): string[] {
+  switch (type) {
+    case 'website':
+      return ['url']
+    case 'text':
+      return ['text']
+    case 'wifi':
+      return (value as ContentByType['wifi']).security === 'nopass' ? ['ssid'] : ['ssid', 'password']
+    case 'email':
+      return ['to', 'subject', 'body']
+    case 'sms':
+    case 'whatsapp':
+      return ['phone', 'message']
+    case 'location':
+      return (value as ContentByType['location']).mode === 'link' ? ['mapsUrl'] : ['lat', 'lng']
+    default:
+      return []
+  }
 }
 
 /** One form per static type. Values stay raw; encode() turns them into the QR payload. */
-export function ContentForm<T extends QrType>({ type, value, onChange }: Props<T>) {
+export function ContentForm<T extends QrType>({ type, value, onChange, errors = {} }: Props<T>) {
   const { t } = useI18n()
   const secId = useId()
   const set = (patch: object) => onChange({ ...value, ...patch } as ContentByType[T])
@@ -31,6 +54,7 @@ export function ContentForm<T extends QrType>({ type, value, onChange }: Props<T
           spellCheck={false}
           placeholder={t('f.urlPlaceholder')}
           value={v.url}
+          error={errors.url}
           onChange={(e) => set({ url: e.target.value })}
         />
       )
@@ -44,6 +68,7 @@ export function ContentForm<T extends QrType>({ type, value, onChange }: Props<T
           rows={4}
           placeholder={t('f.textPlaceholder')}
           value={v.text}
+          error={errors.text}
           hint={<span className="num">{t('f.count', { n: v.text.length, max: TEXT_MAX })}</span>}
           onChange={(e) => set({ text: e.target.value.slice(0, TEXT_MAX) })}
         />
@@ -59,6 +84,7 @@ export function ContentForm<T extends QrType>({ type, value, onChange }: Props<T
             autoComplete="off"
             spellCheck={false}
             value={v.ssid}
+            error={errors.ssid}
             onChange={(e) => set({ ssid: e.target.value })}
           />
           <div className="field">
@@ -83,6 +109,7 @@ export function ContentForm<T extends QrType>({ type, value, onChange }: Props<T
               spellCheck={false}
               dir="ltr"
               value={v.password}
+              error={errors.password}
               onChange={(e) => set({ password: e.target.value })}
             />
           ) : null}
@@ -110,10 +137,11 @@ export function ContentForm<T extends QrType>({ type, value, onChange }: Props<T
             inputMode="email"
             autoComplete="email"
             value={v.to}
+            error={errors.to}
             onChange={(e) => set({ to: e.target.value })}
           />
-          <TextField label={t('f.subject')} value={v.subject} onChange={(e) => set({ subject: e.target.value })} />
-          <TextAreaField label={t('f.body')} rows={3} value={v.body} onChange={(e) => set({ body: e.target.value })} />
+          <TextField label={t('f.subject')} value={v.subject} error={errors.subject} onChange={(e) => set({ subject: e.target.value })} />
+          <TextAreaField label={t('f.body')} rows={3} value={v.body} error={errors.body} onChange={(e) => set({ body: e.target.value })} />
         </div>
       )
     }
@@ -131,9 +159,10 @@ export function ContentForm<T extends QrType>({ type, value, onChange }: Props<T
             autoComplete="tel"
             hint={t('f.phoneHint')}
             value={v.phone}
+            error={errors.phone}
             onChange={(e) => set({ phone: e.target.value })}
           />
-          <TextAreaField label={t('f.message')} rows={3} value={v.message} onChange={(e) => set({ message: e.target.value })} />
+          <TextAreaField label={t('f.message')} rows={3} value={v.message} error={errors.message} onChange={(e) => set({ message: e.target.value })} />
         </div>
       )
     }
@@ -169,7 +198,8 @@ export function ContentForm<T extends QrType>({ type, value, onChange }: Props<T
                 inputMode="decimal"
                 placeholder="30.0444"
                 value={v.lat}
-                aria-invalid={problem ? true : undefined}
+                error={errors.lat}
+                aria-invalid={problem || errors.lat ? true : undefined}
                 onChange={(e) => set({ lat: e.target.value })}
               />
               <TextField
@@ -178,7 +208,8 @@ export function ContentForm<T extends QrType>({ type, value, onChange }: Props<T
                 inputMode="decimal"
                 placeholder="31.2357"
                 value={v.lng}
-                aria-invalid={problem ? true : undefined}
+                error={errors.lng}
+                aria-invalid={problem || errors.lng ? true : undefined}
                 onChange={(e) => set({ lng: e.target.value })}
               />
             </div>
@@ -190,6 +221,7 @@ export function ContentForm<T extends QrType>({ type, value, onChange }: Props<T
               inputMode="url"
               placeholder={t('f.mapsPlaceholder')}
               value={v.link}
+              error={errors.mapsUrl}
               onChange={(e) => set({ link: e.target.value })}
             />
           )}

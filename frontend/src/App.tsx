@@ -10,8 +10,23 @@ import Verify from './pages/auth/Verify'
 import Forgot from './pages/auth/Forgot'
 import Reset from './pages/auth/Reset'
 import NotFound from './pages/NotFound'
+import { PlanBanner } from './app/PlanBanner'
+import { RequireAuth } from './app/RequireAuth'
 
-const AppPlaceholder = lazy(() => import('./pages/AppPlaceholder'))
+const Dashboard = lazy(() => import('./app/Dashboard'))
+const NewCode = lazy(() => import('./app/NewCode'))
+const Editor = lazy(() => import('./app/editor/Editor'))
+const Settings = lazy(() => import('./app/Settings'))
+
+/** Everything under /app needs a session. */
+function AppArea() {
+  return (
+    <RequireAuth>
+      <PlanBanner />
+      <Outlet />
+    </RequireAuth>
+  )
+}
 
 function Layout() {
   const { t } = useI18n()
@@ -46,7 +61,14 @@ export default function App() {
         <Route path="verify" element={<Verify />} />
         <Route path="forgot" element={<Forgot />} />
         <Route path="reset" element={<Reset />} />
-        <Route path="app/*" element={<AppPlaceholder />} />
+        <Route path="app" element={<AppArea />}>
+          <Route index element={<Dashboard />} />
+          <Route path="new" element={<NewCode />} />
+          <Route path="new/:type" element={<Editor />} />
+          <Route path="codes/:id" element={<Editor />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

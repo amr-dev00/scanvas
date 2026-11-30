@@ -13,12 +13,12 @@ const READERS: Record<StaticType, Reader> = {
   text: (s) => ({ text: s.str('text', { required: true, max: TEXT_MAX }) }),
 
   wifi: (s) => {
-    const ssid = s.str('ssid', { required: true, max: 32 });
+    const ssid = s.str('ssid', { required: true, max: 32, trim: false });
     const security = s.oneOf('security', WIFI_SECURITY, true);
     const needsPassword = security === 'WPA' || security === 'WEP';
     return {
       ssid,
-      password: security === 'none' ? undefined : s.str('password', { required: needsPassword, max: 63 }),
+      password: security === 'none' ? undefined : s.str('password', { required: needsPassword, max: 63, trim: false }),
       security,
       hidden: s.bool('hidden') ?? false,
     };
